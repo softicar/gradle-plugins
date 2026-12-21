@@ -1,8 +1,6 @@
 package com.softicar.gradle.test.logger.plugin;
 
 import com.softicar.gradle.AbstractSofticarProjectPlugin;
-import com.softicar.gradle.test.logger.plugin.test.closure.AfterTestClosure;
-import com.softicar.gradle.test.logger.plugin.test.closure.BeforeTestClosure;
 import com.softicar.gradle.test.logger.plugin.test.failure.TestFailureLogger;
 import com.softicar.gradle.test.logger.plugin.test.log.TestLogPrinter;
 import com.softicar.gradle.test.logger.plugin.test.result.TestResultRecorder;
@@ -18,6 +16,7 @@ import org.gradle.api.logging.Logger;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.api.tasks.testing.TestDescriptor;
+import org.gradle.api.tasks.testing.TestListener;
 import org.gradle.api.tasks.testing.TestResult;
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat;
 import org.gradle.api.tasks.testing.logging.TestLogEvent;
@@ -47,7 +46,7 @@ public class SofticarTestLoggerPlugin extends AbstractSofticarProjectPlugin {
 		}
 	}
 
-	private static class TestLogger {
+	private static class TestLogger implements TestListener {
 
 		private final TestRunTracker testRunTracker;
 		private final TestResultRecorder resultRecorder;
@@ -67,8 +66,7 @@ public class SofticarTestLoggerPlugin extends AbstractSofticarProjectPlugin {
 		public void configureTestTask(TaskProvider<Test> testTask) {
 
 			testTask.configure(this::configureTestLogging);
-			testTask.configure(this::configureBeforeTest);
-			testTask.configure(this::configureAfterTest);
+			testTask.configure(test -> test.addTestListener(this));
 
 			project.getGradle().buildFinished(this::executeOnBuildFinished);
 		}
@@ -84,17 +82,20 @@ public class SofticarTestLoggerPlugin extends AbstractSofticarProjectPlugin {
 			testLogging.setShowStandardStreams(false);
 		}
 
-		private void configureBeforeTest(Test testTask) {
+		@Override
+		public void beforeSuite(TestDescriptor suite) {
 
-			testTask.beforeTest(new BeforeTestClosure(this, this::executeBeforeTest));
+			// nothing to do
 		}
 
-		private void configureAfterTest(Test testTask) {
+		@Override
+		public void afterSuite(TestDescriptor suite, TestResult result) {
 
-			testTask.afterTest(new AfterTestClosure(this, this::executeAfterTest));
+			// nothing to do
 		}
 
-		private void executeBeforeTest(TestDescriptor descriptor) {
+		@Override
+		public void beforeTest(TestDescriptor descriptor) {
 
 			TestRunMetrics metrics = testRunTracker.start(descriptor);
 			if (verbose) {
@@ -107,7 +108,8 @@ public class SofticarTestLoggerPlugin extends AbstractSofticarProjectPlugin {
 			}
 		}
 
-		private void executeAfterTest(TestDescriptor descriptor, TestResult result) {
+		@Override
+		public void afterTest(TestDescriptor descriptor, TestResult result) {
 
 			FinishedTestRunMetrics metrics = testRunTracker.end(descriptor);
 			if (verbose) {
@@ -131,7 +133,7 @@ public class SofticarTestLoggerPlugin extends AbstractSofticarProjectPlugin {
 
 		private boolean isVerbose(Project project) {
 
-			return Objects.equals(project.getProperties().get(VERBOSE_PROPERTY_NAME), "true");
+			return project.getProviders().gradleProperty(VERBOSE_PROPERTY_NAME).map("true"::equals).getOrElse(false);
 		}
 	}
 }

@@ -57,13 +57,13 @@ repositories {
 		for(proxy: project['com.softicar.maven.proxies'].split("\\s")) {
 			println "Using Maven proxy: $proxy"
 			maven {
-				allowInsecureProtocol true
-				url proxy
+				allowInsecureProtocol = true
+				url = proxy
 			}
 		}
 	} else {
 		mavenCentral()
-		maven { url 'https://plugins.gradle.org/m2/' }
+		maven { url = 'https://plugins.gradle.org/m2/' }
 	}
 }
 

@@ -69,6 +69,15 @@ public class AbstractGradlePluginTest extends Assert {
 		}
 	}
 
+	/**
+	 * Asserts that the given output of a build with
+	 * <code>--warning-mode=all</code> reports no deprecated Gradle features.
+	 */
+	protected void assertNoDeprecations(String output) {
+
+		assertMissing("deprecated", output);
+	}
+
 	protected String listFiles(File root) {
 
 		StringBuilder output = new StringBuilder();
