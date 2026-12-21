@@ -113,7 +113,7 @@ public class SofticarSeleniumGridPlugin implements Plugin<Project> {
 
 	private Boolean isGradleDaemonEnabled(Project project) {
 
-		return Optional.ofNullable(project.getProperties().get("org.gradle.daemon")).map(value -> value.equals("true")).orElse(true);
+		return project.getProviders().gradleProperty("org.gradle.daemon").map(value -> value.equals("true")).getOrElse(true);
 	}
 
 	private void assertGradleDaemonDisabled(Project project) {

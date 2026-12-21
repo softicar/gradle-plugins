@@ -46,10 +46,11 @@ public class SofticarTestLoggerPluginTest extends AbstractGradlePluginTest {
 		BuildResult result = GradleRunner//
 			.create()
 			.withProjectDir(testProjectDir.getRoot())
-			.withArguments("-Pcom.softicar.test.logger.verbose=false", "test")
+			.withArguments("--warning-mode=all", "-Pcom.softicar.test.logger.verbose=false", "test")
 			.withPluginClasspath()
 			.build();
 
+		assertNoDeprecations(result.getOutput());
 		assertMissing("Test #1 (running: 1)  test  [com.example.SomeTest]  > started", result.getOutput());
 		assertMissing("Test #1 (running: 0)  test  [com.example.SomeTest]  > SUCCESS", result.getOutput());
 	}
@@ -74,10 +75,11 @@ public class SofticarTestLoggerPluginTest extends AbstractGradlePluginTest {
 		BuildResult result = GradleRunner//
 			.create()
 			.withProjectDir(testProjectDir.getRoot())
-			.withArguments("-Pcom.softicar.test.logger.verbose=true", "test")
+			.withArguments("--warning-mode=all", "-Pcom.softicar.test.logger.verbose=true", "test")
 			.withPluginClasspath()
 			.build();
 
+		assertNoDeprecations(result.getOutput());
 		assertContains("Test #1 (running: 1)  test  [com.example.SomeTest]  > started", result.getOutput());
 		assertContains("Test #1 (running: 0)  test  [com.example.SomeTest]  > SUCCESS", result.getOutput());
 	}
@@ -107,12 +109,13 @@ public class SofticarTestLoggerPluginTest extends AbstractGradlePluginTest {
 		BuildResult result = GradleRunner//
 			.create()
 			.withProjectDir(testProjectDir.getRoot())
-			.withArguments("-Pcom.softicar.test.logger.verbose=false", "test")
+			.withArguments("--warning-mode=all", "-Pcom.softicar.test.logger.verbose=false", "test")
 			.withPluginClasspath()
 			.buildAndFail();
 
 		String output = result.getOutput();
 
+		assertNoDeprecations(output);
 		assertMissing("(running: 1)  goodTest  [com.example.SomeTest]  > started", output);
 		assertMissing("(running: 0)  goodTest  [com.example.SomeTest]  > SUCCESS", output);
 		assertMissing("(running: 1)  badTest  [com.example.SomeTest]  > started", output);
@@ -147,12 +150,13 @@ public class SofticarTestLoggerPluginTest extends AbstractGradlePluginTest {
 		BuildResult result = GradleRunner//
 			.create()
 			.withProjectDir(testProjectDir.getRoot())
-			.withArguments("-Pcom.softicar.test.logger.verbose=true", "test")
+			.withArguments("--warning-mode=all", "-Pcom.softicar.test.logger.verbose=true", "test")
 			.withPluginClasspath()
 			.buildAndFail();
 
 		String output = result.getOutput();
 
+		assertNoDeprecations(output);
 		assertContains("(running: 1)  goodTest  [com.example.SomeTest]  > started", output);
 		assertContains("(running: 0)  goodTest  [com.example.SomeTest]  > SUCCESS", output);
 		assertContains("(running: 1)  badTest  [com.example.SomeTest]  > started", output);

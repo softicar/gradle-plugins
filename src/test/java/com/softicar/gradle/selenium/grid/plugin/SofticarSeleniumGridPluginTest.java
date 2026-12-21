@@ -27,10 +27,11 @@ public class SofticarSeleniumGridPluginTest extends AbstractGradlePluginTest {
 		BuildResult result = GradleRunner//
 			.create()
 			.withProjectDir(testProjectDir.getRoot())
-			.withArguments("softicarCodeValidation")
+			.withArguments("--warning-mode=all", "softicarCodeValidation")
 			.withPluginClasspath()
 			.buildAndFail();
 
+		assertNoDeprecations(result.getOutput());
 		assertContains("Failed to apply plugin 'com.softicar.gradle.selenium.grid'.", result.getOutput());
 		assertContains("the Gradle daemon must be disabled for builds of this project", result.getOutput());
 	}
@@ -40,12 +41,14 @@ public class SofticarSeleniumGridPluginTest extends AbstractGradlePluginTest {
 
 		appendToFile("gradle.properties", "org.gradle.daemon=false");
 
-		GradleRunner//
+		BuildResult result = GradleRunner//
 			.create()
 			.withProjectDir(testProjectDir.getRoot())
-			.withArguments("build")
+			.withArguments("--warning-mode=all", "build")
 			.withPluginClasspath()
 			.build();
+
+		assertNoDeprecations(result.getOutput());
 	}
 
 	// TODO implement more tests
